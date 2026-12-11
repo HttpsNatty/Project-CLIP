@@ -5,6 +5,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const elements = {
   importButton: document.querySelector("#import-button"),
+  helpButton: document.querySelector("#help-button"),
+  helpDialog: document.querySelector("#help-dialog"),
+  helpClose: document.querySelector("#help-close"),
   emptyImportButton: document.querySelector("#empty-import-button"),
   fileInput: document.querySelector("#file-input"),
   tabs: document.querySelector("#tabs"),
@@ -390,6 +393,8 @@ async function initialize() {
 }
 
 elements.importButton.addEventListener("click", () => elements.fileInput.click());
+elements.helpButton.addEventListener("click", () => elements.helpDialog.showModal());
+elements.helpClose.addEventListener("click", () => elements.helpDialog.close());
 elements.emptyImportButton.addEventListener("click", () => elements.fileInput.click());
 elements.fileInput.addEventListener("change", () => importFiles([...elements.fileInput.files]));
 elements.addCategory.addEventListener("click", addCategory);

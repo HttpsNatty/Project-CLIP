@@ -43,10 +43,13 @@
             <h2>Suas planilhas</h2>
             <p>Cada arquivo importado vira uma aba independente.</p>
           </div>
-          <button class="button button-primary" id="import-button" type="button">
-            <span class="plus-icon" aria-hidden="true">+</span>
-            Importar planilha
-          </button>
+          <div class="workspace-actions">
+            <button class="help-button" id="help-button" type="button" aria-label="Ajuda e dicas" aria-haspopup="dialog">?</button>
+            <button class="button button-primary" id="import-button" type="button">
+              <span class="plus-icon" aria-hidden="true">+</span>
+              Importar planilha
+            </button>
+          </div>
           <input id="file-input" type="file" accept=".xlsx,.xls,.csv,.tsv" multiple hidden />
         </div>
 
@@ -122,6 +125,29 @@
         <span class="footer-translation">Plataforma de integração de listas de contatos</span>
         <span class="footer-credit">Desenvolvido por <a href="https://github.com/HttpsNatty" target="_blank" rel="noopener noreferrer">Natty</a></span>
       </footer>
+      <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+        <div class="help-dialog-heading">
+          <div>
+            <p class="eyebrow">GUIA RÁPIDO</p>
+            <h2 id="help-title">Dicas para começar</h2>
+          </div>
+          <button class="help-close" id="help-close" type="button" aria-label="Fechar dicas">×</button>
+        </div>
+        <section class="help-section">
+          <h3>Para que serve a categoria?</h3>
+          <p>Crie grupos como “Clientes”, “Eventos” ou “Newsletter” e atribua uma categoria a cada contato. Depois, filtre a lista por grupo para encontrar e selecionar os emails que deseja copiar.</p>
+        </section>
+        <section class="help-section">
+          <h3>Como preparar a planilha</h3>
+          <ul>
+            <li>Use a primeira linha para os títulos das colunas, como <strong>Nome</strong> e <strong>Email</strong>.</li>
+            <li>Coloque um contato por linha e mantenha cada informação na sua própria coluna.</li>
+            <li>Inclua emails válidos; uma coluna chamada “Email” ou “E-mail” ajuda a identificá-los.</li>
+            <li>São aceitos arquivos XLSX, XLS, CSV e TSV. Em Excel, a primeira aba do arquivo é importada.</li>
+          </ul>
+        </section>
+        <p class="help-note">Marque as caixas dos contatos e use <strong>Copiar emails</strong>. Os dados ficam salvos neste navegador.</p>
+      </dialog>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </main>
   </body>

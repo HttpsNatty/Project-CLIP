@@ -109,11 +109,29 @@ h1 span { color: #54a579; }
 
 .workspace { margin-top: 38px; }
 .workspace-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.workspace-actions { display: flex; align-items: center; gap: 9px; }
 h2 { margin: 0; color: #26333d; font: 700 20px "Manrope", sans-serif; letter-spacing: -.5px; }
 .workspace-heading p { margin: 5px 0 0; color: #8b969f; font-size: 12px; }
 
 .button { min-height: 40px; display: inline-flex; gap: 9px; align-items: center; justify-content: center; padding: 0 15px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 600; transition: background .15s, transform .15s; }
 .button:active { transform: translateY(1px); }
+.help-button { width: 34px; height: 34px; display: grid; place-items: center; color: #53836a; border: 1px solid #dce9df; border-radius: 50%; background: #fff; font: 600 14px "Manrope", sans-serif; }
+.help-button:hover { color: #26734f; background: #edf7f0; }
+.help-button:focus-visible, .help-close:focus-visible { outline: 2px solid #50a578; outline-offset: 2px; }
+.help-dialog { width: min(520px, calc(100% - 32px)); max-height: min(85vh, 680px); padding: 25px; overflow-y: auto; color: #53616a; border: 1px solid #e5ece7; border-radius: 14px; background: white; box-shadow: 0 18px 55px rgba(30, 55, 40, .18); }
+.help-dialog::backdrop { background: rgba(31, 47, 39, .38); backdrop-filter: blur(2px); }
+.help-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+.help-dialog-heading .eyebrow { margin-bottom: 6px; }
+.help-dialog-heading h2 { font-size: 20px; }
+.help-close { width: 30px; height: 30px; display: grid; place-items: center; color: #829089; border: 0; border-radius: 50%; background: #f3f6f4; font-size: 21px; line-height: 1; }
+.help-close:hover { color: #45554c; background: #eaf1ec; }
+.help-section { padding: 16px 0; border-top: 1px solid #edf1ee; }
+.help-section h3 { margin: 0 0 8px; color: #34443b; font: 700 13px "Manrope", sans-serif; }
+.help-section p, .help-section li, .help-note { color: #78857d; font-size: 12px; line-height: 1.65; }
+.help-section p { margin: 0; }
+.help-section ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
+.help-section li::marker { color: #58a579; }
+.help-note { margin: 6px 0 0; padding: 11px 13px; border-radius: 8px; background: #f2f8f3; }
 .button-primary { color: white; background: var(--green); box-shadow: 0 4px 10px rgba(45, 148, 109, .14); }
 .button-primary:hover { background: var(--dark-green); }
 .plus-icon { font-size: 19px; font-weight: 400; line-height: 1; }
@@ -135,6 +153,7 @@ h2 { margin: 0; color: #26333d; font: 700 20px "Manrope", sans-serif; letter-spa
   padding: 34px 20px;
   text-align: center;
 }
+.empty-state[hidden], .table-panel[hidden] { display: none; }
 .empty-icon { width: 62px; height: 62px; display: grid; place-items: center; margin-bottom: 15px; color: #50a578; border: 1px solid #dfeee3; border-radius: 19px; background: #edf7ef; }
 .empty-icon svg { width: 36px; }
 .empty-state h3 { margin: 0; color: #34434c; font: 700 16px "Manrope", sans-serif; }
@@ -219,7 +238,8 @@ input[type="checkbox"] { width: 14px; height: 14px; margin: 0; accent-color: #35
   .workspace-heading { gap: 10px; }
   .workspace-heading h2 { font-size: 17px; }
   .workspace-heading p { font-size: 10px; }
-  .workspace-heading > .button { min-height: 36px; gap: 5px; padding: 0 9px; font-size: 10px; white-space: nowrap; }
+  .workspace-actions { gap: 6px; }
+  .workspace-actions > .button { min-height: 36px; gap: 5px; padding: 0 9px; font-size: 10px; white-space: nowrap; }
   .tabs-wrap { min-height: 43px; }
   .tab { padding: 0 11px; font-size: 11px; }
   .tab-count { padding-left: 6px; font-size: 9px; }
