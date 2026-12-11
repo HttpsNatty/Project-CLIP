@@ -15,6 +15,7 @@ const elements = {
   emptyState: document.querySelector("#empty-state"),
   tablePanel: document.querySelector("#table-panel"),
   tableName: document.querySelector("#table-name"),
+  removeTableButton: document.querySelector("#remove-table-button"),
   newCategory: document.querySelector("#new-category"),
   addCategory: document.querySelector("#add-category"),
   copyButton: document.querySelector("#copy-button"),
@@ -367,6 +368,26 @@ async function addCategory() {
   showToast(`Categoria “${category}” criada.`);
 }
 
+async function removeActiveTable() {
+  const table = activeTable();
+  if (!table) return;
+  const confirmed = window.confirm(`Remover a planilha “${table.name}”? Os contatos desta aba serão apagados do navegador.`);
+  if (!confirmed) return;
+
+  const removedIndex = state.tables.findIndex((item) => item.id === table.id);
+  state.tables = state.tables.filter((item) => item.id !== table.id);
+  state.activeTableId = state.tables[Math.min(removedIndex, state.tables.length - 1)]?.id || null;
+  elements.categoryFilter.value = "all";
+  render();
+  try {
+    await persistWorkspace();
+    showToast(`Planilha “${table.name}” removida.`);
+  } catch (error) {
+    console.error("Falha ao remover planilha:", error);
+    showToast(error.message || "Não foi possível salvar a remoção da planilha.", true);
+  }
+}
+
 async function copySelectedEmails() {
   const table = activeTable();
   const emails = table?.rows.filter((row) => row.selected && row.email).map((row) => row.email) || [];
@@ -398,6 +419,7 @@ elements.helpClose.addEventListener("click", () => elements.helpDialog.close());
 elements.emptyImportButton.addEventListener("click", () => elements.fileInput.click());
 elements.fileInput.addEventListener("change", () => importFiles([...elements.fileInput.files]));
 elements.addCategory.addEventListener("click", addCategory);
+elements.removeTableButton.addEventListener("click", removeActiveTable);
 elements.newCategory.addEventListener("keydown", (event) => {
   if (event.key === "Enter") addCategory();
 });

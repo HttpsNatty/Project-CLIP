@@ -75,8 +75,16 @@
         <section id="table-panel" class="table-panel" hidden>
           <div class="table-toolbar">
             <div class="table-title-group">
-              <label class="sr-only" for="table-name">Nome da aba</label>
-              <input id="table-name" class="table-name" maxlength="60" autocomplete="off" />
+              <div class="table-title-row">
+                <label class="sr-only" for="table-name">Nome da aba</label>
+                <input id="table-name" class="table-name" maxlength="60" autocomplete="off" />
+                <button class="button-remove" id="remove-table-button" type="button" aria-label="Remover esta planilha">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.7 9.2a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5.5 6m3 3v4m3-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  Remover planilha
+                </button>
+              </div>
               <span class="rename-hint">Clique para renomear</span>
             </div>
             <div class="toolbar-actions">
