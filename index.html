@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Project-CLIP | Organizador de contatos</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script type="module" src="organizer.mjs"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">PROJECT-CLIP</p>
+          <h1>Organizador de contatos</h1>
+          <p class="intro">Importe planilhas, organize seus emails e copie apenas os contatos selecionados.</p>
+        </div>
+        <label class="button button-primary import-button" for="file-input">＋ Importar planilha</label>
+        <input id="file-input" type="file" accept=".xlsx,.xls,.xlsm,.csv" multiple hidden>
+      </header>
+
+      <section class="workspace" aria-label="Planilhas importadas">
+        <nav id="tabs" class="tabs" aria-label="Abas de planilhas"></nav>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">▤</div>
+          <h2>Suas planilhas começam aqui</h2>
+          <p>Importe um arquivo Excel ou CSV. Cada arquivo será aberto em uma nova aba e salvo neste navegador.</p>
+          <label class="button button-primary" for="file-input">Escolher arquivo</label>
+        </div>
+
+        <section id="sheet-view" class="sheet-view" hidden>
+          <div class="sheet-heading">
+            <label class="title-label" for="active-title">Nome da aba</label>
+            <input id="active-title" class="title-input" type="text" maxlength="80" aria-label="Nome editável da aba">
+            <div class="sheet-summary">
+              <span id="row-count">0 contatos</span>
+              <span class="summary-divider" aria-hidden="true"></span>
+              <span id="selected-count">0 emails selecionados</span>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="category-tools">
+              <label class="visually-hidden" for="category-filter">Filtrar por categoria</label>
+              <select id="category-filter">
+                <option value="all">Todas as categorias</option>
+              </select>
+              <button id="select-visible" class="button button-secondary" type="button">Selecionar visíveis</button>
+              <button id="clear-selection" class="button button-quiet" type="button">Limpar seleção</button>
+            </div>
+            <button id="copy-selected" class="button button-primary" type="button">Copiar emails selecionados</button>
+          </div>
+
+          <div class="category-editor">
+            <form id="category-form" class="new-category-form">
+              <label class="visually-hidden" for="new-category">Nome da nova categoria</label>
+              <input id="new-category" type="text" maxlength="40" placeholder="Nova categoria">
+              <button class="button button-secondary" type="submit">＋ Criar categoria</button>
+            </form>
+            <div class="assign-tools">
+              <label class="visually-hidden" for="assign-category">Categoria para os contatos selecionados</label>
+              <select id="assign-category" aria-label="Categoria para os contatos selecionados">
+                <option value="">Escolha uma categoria</option>
+              </select>
+              <button id="assign-selected" class="button button-secondary" type="button">Aplicar aos selecionados</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
