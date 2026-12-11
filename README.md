@@ -1,6 +1,6 @@
 # Clip — listas de contatos
 
-Aplicação web para importar planilhas de contatos, organizar emails por categoria e copiar os contatos selecionados.
+Aplicação web para importar planilhas de contatos, organizar emails por categoria e copiar os contatos selecionados. A interface abre em inglês; use o seletor de idioma para alternar entre inglês, português e espanhol.
 
 ## Usar localmente
 

@@ -62,6 +62,9 @@ button { cursor: pointer; }
 }
 
 .brand-dot { color: var(--green); }
+.topbar-actions { display: flex; align-items: center; gap: 16px; }
+.language-select { min-height: 32px; padding: 0 25px 0 9px; color: #64736a; border: 1px solid #e1e9e3; border-radius: 7px; outline: 0; background-color: white; font-size: 11px; }
+.language-select:focus-visible { border-color: #69ae85; outline: 2px solid rgba(80, 165, 120, .15); }
 .save-indicator { display: flex; align-items: center; gap: 8px; color: #718078; font-size: 12px; }
 .save-dot { width: 7px; height: 7px; background: #5bb588; border-radius: 50%; }
 .save-indicator.saving .save-dot { background: #e2a853; }
@@ -236,7 +239,9 @@ input[type="checkbox"] { width: 14px; height: 14px; margin: 0; accent-color: #35
 @media (max-width: 480px) {
   .app-shell { width: calc(100% - 28px); }
   .topbar { height: 65px; }
-  .save-indicator { font-size: 10px; }
+  .topbar-actions { gap: 7px; }
+  .save-indicator { gap: 5px; font-size: 9px; }
+  .language-select { min-height: 29px; padding-right: 20px; padding-left: 6px; font-size: 9px; }
   .intro { min-height: 212px; padding: 22px 18px; }
   .intro-art { width: 90px; margin-right: -21px; transform: scale(.58); }
   h1 { font-size: 29px; }

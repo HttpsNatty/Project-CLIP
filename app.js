@@ -2,12 +2,14 @@ const DB_NAME = "clip-contact-lists";
 const DB_VERSION = 1;
 const STORE_NAME = "workspace";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const t = window.clipI18n.translate;
 
 const elements = {
   importButton: document.querySelector("#import-button"),
   helpButton: document.querySelector("#help-button"),
   helpDialog: document.querySelector("#help-dialog"),
   helpClose: document.querySelector("#help-close"),
+  languageSelect: document.querySelector("#language-select"),
   emptyImportButton: document.querySelector("#empty-import-button"),
   fileInput: document.querySelector("#file-input"),
   tabs: document.querySelector("#tabs"),
@@ -33,6 +35,12 @@ const elements = {
 let state = { tables: [], categories: [], activeTableId: null };
 let db;
 let toastTimeout;
+let saveStatusKey = "saveSaved";
+
+function setSaveStatus(key) {
+  saveStatusKey = key;
+  elements.saveLabel.textContent = t(key);
+}
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -43,7 +51,7 @@ function openDatabase() {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("Não foi possível abrir o armazenamento local."));
+    request.onerror = () => reject(request.error || new Error(t("storageOpenFailed")));
   });
 }
 
@@ -51,25 +59,25 @@ function readWorkspace() {
   return new Promise((resolve, reject) => {
     const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get("current");
     request.onsuccess = () => resolve(request.result?.data);
-    request.onerror = () => reject(request.error || new Error("Não foi possível carregar as listas salvas."));
+    request.onerror = () => reject(request.error || new Error(t("loadListsFailed")));
   });
 }
 
 function persistWorkspace() {
   elements.saveIndicator.classList.add("saving");
-  elements.saveLabel.textContent = "Salvando...";
+  setSaveStatus("saveSaving");
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, "readwrite");
     transaction.objectStore(STORE_NAME).put({ id: "current", data: state });
     transaction.oncomplete = () => {
       elements.saveIndicator.classList.remove("saving");
-      elements.saveLabel.textContent = "Salvo no navegador";
+      setSaveStatus("saveSaved");
       resolve();
     };
     transaction.onerror = () => {
       elements.saveIndicator.classList.remove("saving");
-      elements.saveLabel.textContent = "Falha ao salvar";
-      reject(transaction.error || new Error("Não foi possível salvar as alterações no navegador."));
+      setSaveStatus("saveFailed");
+      reject(transaction.error || new Error(t("saveChangesFailed")));
     };
   });
 }
@@ -110,12 +118,12 @@ function getRowEmail(row, emailColumn) {
 
 function rowsFromGrid(grid) {
   const sourceRows = grid.filter((row) => row.some((cell) => String(cell ?? "").trim() !== ""));
-  if (!sourceRows.length) throw new Error("A planilha não contém dados.");
+  if (!sourceRows.length) throw new Error(t("spreadsheetNoData"));
 
   const width = Math.max(...sourceRows.map((row) => row.length));
   const headers = Array.from({ length: width }, (_, index) => {
     const name = String(sourceRows[0][index] ?? "").trim();
-    return name || `Coluna ${index + 1}`;
+    return name || t("columnName", { number: index + 1 });
   });
   const emailColumn = getEmailColumn(headers);
   const rows = sourceRows.slice(1).map((cells, index) => {
@@ -177,11 +185,11 @@ async function fileToGrid(file) {
     return parseCsv(text, extension === "tsv" ? "\t" : detectDelimiter(text));
   }
   if (!window.XLSX) {
-    throw new Error("O leitor de Excel não carregou. Verifique sua conexão e tente novamente.");
+    throw new Error(t("excelReaderMissing"));
   }
   const workbook = window.XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: false });
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  if (!sheet) throw new Error("Não foi encontrada nenhuma aba neste arquivo.");
+  if (!sheet) throw new Error(t("workbookNoSheet"));
   return window.XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false });
 }
 
@@ -191,7 +199,7 @@ async function importFiles(files) {
       const { columns, rows } = rowsFromGrid(await fileToGrid(file));
       const table = {
         id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
-        name: file.name.replace(/\.[^.]+$/, "") || "Nova planilha",
+        name: file.name.replace(/\.[^.]+$/, "") || t("newSpreadsheet"),
         columns,
         rows,
       };
@@ -200,10 +208,10 @@ async function importFiles(files) {
       await persistWorkspace();
       render();
       const emailCount = rows.filter((row) => row.email).length;
-      showToast(`${file.name}: ${rows.length} contatos importados, ${emailCount} emails encontrados.`);
+      showToast(t("importSuccess", { file: file.name, rows: rows.length, emails: emailCount }));
     } catch (error) {
       console.error("Falha ao importar planilha:", error);
-      showToast(`${file.name}: ${error.message || "não foi possível importar o arquivo."}`, true);
+      showToast(t("importFailed", { file: file.name, error: error.message || t("importFailedFallback") }), true);
     }
   }
   elements.fileInput.value = "";
@@ -225,17 +233,19 @@ function renderTabs() {
         await persistWorkspace();
       } catch (error) {
         console.error(error);
-        showToast(error.message, true);
+        showToast(error.message || t("saveChangesFailed"), true);
       }
     });
     elements.tabs.append(button);
   }
-  elements.tabCount.textContent = `${state.tables.length} ${state.tables.length === 1 ? "aba" : "abas"}`;
+  elements.tabCount.textContent = state.tables.length === 1
+    ? t("tabsOne")
+    : t("tabsMany", { count: state.tables.length });
 }
 
 function renderCategories(table) {
   const currentFilter = elements.categoryFilter.value || "all";
-  elements.categoryFilter.replaceChildren(new Option("Todas as categorias", "all"));
+  elements.categoryFilter.replaceChildren(new Option(t("allCategories"), "all"));
   for (const category of state.categories) {
     elements.categoryFilter.add(new Option(category, category));
   }
@@ -262,7 +272,7 @@ function renderTable() {
   const selectHeader = document.createElement("th");
   const selectAll = document.createElement("input");
   selectAll.type = "checkbox";
-  selectAll.setAttribute("aria-label", "Selecionar todos os emails exibidos");
+  selectAll.setAttribute("aria-label", t("selectAllEmails"));
   const filter = elements.categoryFilter.value;
   const visibleRows = table.rows.filter((row) => filter === "all" || row.category === filter);
   const visibleEmailRows = visibleRows.filter((row) => row.email);
@@ -279,11 +289,11 @@ function renderTable() {
   for (let index = 0; index < table.columns.length; index += 1) {
     const th = document.createElement("th");
     th.textContent = table.columns[index];
-    if (emailIndex === index) th.textContent += " · email";
+    if (emailIndex === index) th.textContent += t("emailMarker");
     headerRow.append(th);
   }
   const categoryHeader = document.createElement("th");
-  categoryHeader.textContent = "Categoria";
+  categoryHeader.textContent = t("categoryHeader");
   headerRow.append(categoryHeader);
   elements.tableHead.append(headerRow);
   elements.tableBody.replaceChildren();
@@ -295,7 +305,7 @@ function renderTable() {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = row.selected;
-      checkbox.setAttribute("aria-label", `Selecionar ${row.email}`);
+      checkbox.setAttribute("aria-label", t("selectEmailAria", { email: row.email }));
       checkbox.addEventListener("change", async () => {
         row.selected = checkbox.checked;
         await updateAndRender();
@@ -317,8 +327,8 @@ function renderTable() {
     const categoryCell = document.createElement("td");
     const categorySelect = document.createElement("select");
     categorySelect.className = "row-category";
-    categorySelect.setAttribute("aria-label", `Categoria de ${row.email || "contato"}`);
-    categorySelect.add(new Option("Sem categoria", ""));
+    categorySelect.setAttribute("aria-label", t("rowCategoryAria", { contact: row.email || t("contact") }));
+    categorySelect.add(new Option(t("noCategory"), ""));
     state.categories.forEach((category) => categorySelect.add(new Option(category, category)));
     categorySelect.value = row.category;
     categorySelect.addEventListener("change", async () => {
@@ -332,8 +342,8 @@ function renderTable() {
 
   const rowCount = table.rows.length;
   const emailCount = table.rows.filter((row) => row.email).length;
-  elements.resultsCount.textContent = `${visibleRows.length} de ${rowCount} contatos`;
-  elements.tableSummary.textContent = `${rowCount} contatos · ${emailCount} emails encontrados`;
+  elements.resultsCount.textContent = t("resultsCount", { visible: visibleRows.length, total: rowCount });
+  elements.tableSummary.textContent = t("tableSummary", { contacts: rowCount, emails: emailCount });
 }
 
 function render() {
@@ -347,7 +357,7 @@ async function updateAndRender() {
     await persistWorkspace();
   } catch (error) {
     console.error(error);
-    showToast(error.message || "Não foi possível salvar as alterações.", true);
+    showToast(error.message || t("saveChangesFailed"), true);
   }
 }
 
@@ -358,20 +368,20 @@ async function addCategory() {
     return;
   }
   if (state.categories.some((existing) => existing.toLocaleLowerCase() === category.toLocaleLowerCase())) {
-    showToast("Essa categoria já existe.", true);
+    showToast(t("categoryAlreadyExists"), true);
     return;
   }
   state.categories.push(category);
   elements.newCategory.value = "";
   elements.categoryFilter.value = "all";
   await updateAndRender();
-  showToast(`Categoria “${category}” criada.`);
+  showToast(t("categoryCreated", { category }));
 }
 
 async function removeActiveTable() {
   const table = activeTable();
   if (!table) return;
-  const confirmed = window.confirm(`Remover a planilha “${table.name}”? Os contatos desta aba serão apagados do navegador.`);
+  const confirmed = window.confirm(t("removeConfirm", { name: table.name }));
   if (!confirmed) return;
 
   const removedIndex = state.tables.findIndex((item) => item.id === table.id);
@@ -381,10 +391,10 @@ async function removeActiveTable() {
   render();
   try {
     await persistWorkspace();
-    showToast(`Planilha “${table.name}” removida.`);
+    showToast(t("removeSuccess", { name: table.name }));
   } catch (error) {
     console.error("Falha ao remover planilha:", error);
-    showToast(error.message || "Não foi possível salvar a remoção da planilha.", true);
+    showToast(error.message || t("removeSaveFailed"), true);
   }
 }
 
@@ -394,16 +404,16 @@ async function copySelectedEmails() {
   if (!emails.length) return;
   try {
     await navigator.clipboard.writeText(emails.join("\n"));
-    showToast(`${emails.length} ${emails.length === 1 ? "email copiado" : "emails copiados"} para a área de transferência.`);
+    showToast(t(emails.length === 1 ? "copyOne" : "copyMany", { count: emails.length }));
   } catch (error) {
     console.error("Falha ao copiar emails:", error);
-    showToast("Não foi possível acessar a área de transferência. Verifique a permissão do navegador.", true);
+    showToast(t("clipboardFailed"), true);
   }
 }
 
 async function initialize() {
   if (!("indexedDB" in window)) {
-    throw new Error("Este navegador não oferece armazenamento local compatível.");
+    throw new Error(t("indexedDbUnsupported"));
   }
   db = await openDatabase();
   state = await readWorkspace() || state;
@@ -425,15 +435,24 @@ elements.newCategory.addEventListener("keydown", (event) => {
 });
 elements.copyButton.addEventListener("click", copySelectedEmails);
 elements.categoryFilter.addEventListener("change", renderTable);
+elements.languageSelect.addEventListener("change", (event) => {
+  try {
+    window.clipI18n.setLanguage(event.target.value);
+  } catch (error) {
+    showToast(error.message, true);
+  }
+  setSaveStatus(saveStatusKey);
+  render();
+});
 elements.tableName.addEventListener("change", async () => {
   const table = activeTable();
   if (!table) return;
-  table.name = elements.tableName.value.trim() || "Nova planilha";
+  table.name = elements.tableName.value.trim() || t("newSpreadsheet");
   await updateAndRender();
 });
 
 initialize().catch((error) => {
   console.error("Falha ao iniciar Clip:", error);
-  elements.saveLabel.textContent = "Falha no armazenamento";
-  showToast(error.message || "Não foi possível iniciar o armazenamento local.", true);
+  setSaveStatus("saveUnavailable");
+  showToast(error.message || t("startupError"), true);
 });

@@ -1,32 +1,41 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f7fb" />
-    <title>Clip — suas listas de contatos</title>
+    <title>CLIP — your contact lists</title>
     <link rel="stylesheet" href="styles.css" />
     <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script defer src="i18n.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Clip, início">
+        <a class="brand" href="#" aria-label="CLIP, home" data-i18n-aria="brandHome">
           <span class="brand-mark" aria-hidden="true">C</span>
           <span>clip<span class="brand-dot">.</span></span>
         </a>
-        <div class="save-indicator" id="save-indicator" role="status">
-          <span class="save-dot"></span>
-          <span id="save-label">Salvo no navegador</span>
+        <div class="topbar-actions">
+          <label class="sr-only" for="language-select" data-i18n="languageLabel">Language</label>
+          <select id="language-select" class="language-select" aria-label="Language" data-i18n-aria="languageLabel">
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="es">Español</option>
+          </select>
+          <div class="save-indicator" id="save-indicator" role="status">
+            <span class="save-dot"></span>
+            <span id="save-label" data-i18n="saveSaved">Saved in this browser</span>
+          </div>
         </div>
       </header>
 
       <section class="intro">
         <div>
-          <p class="eyebrow">LISTAS DE CONTATOS</p>
-          <h1>Seus contatos,<br /><span>do seu jeito.</span></h1>
-          <p class="intro-copy">Importe uma planilha, organize seus emails e copie só o que precisa.</p>
+          <p class="eyebrow" data-i18n="introEyebrow">CONTACT LISTS</p>
+          <h1><span data-i18n="heroTitleFirst">Your contacts,</span><br /><span data-i18n="heroTitleSecond">your way.</span></h1>
+          <p class="intro-copy" data-i18n="introCopy">Import a spreadsheet, organize your emails, and copy just what you need.</p>
         </div>
         <div class="intro-art" aria-hidden="true">
           <span class="art-card art-card-back"></span>
@@ -37,25 +46,25 @@
         </div>
       </section>
 
-      <section class="workspace" aria-label="Gerenciador de contatos">
+      <section class="workspace" aria-label="Contact list manager" data-i18n-aria="workspaceAria">
         <div class="workspace-heading">
           <div>
-            <h2>Suas planilhas</h2>
-            <p>Cada arquivo importado vira uma aba independente.</p>
+            <h2 data-i18n="workspaceTitle">Your spreadsheets</h2>
+            <p data-i18n="workspaceDescription">Each imported file gets its own tab.</p>
           </div>
           <div class="workspace-actions">
-            <button class="help-button" id="help-button" type="button" aria-label="Ajuda e dicas" aria-haspopup="dialog">?</button>
+            <button class="help-button" id="help-button" type="button" aria-label="Help and tips" data-i18n-aria="helpAria" aria-haspopup="dialog">?</button>
             <button class="button button-primary" id="import-button" type="button">
               <span class="plus-icon" aria-hidden="true">+</span>
-              Importar planilha
+              <span data-i18n="import">Import spreadsheet</span>
             </button>
           </div>
           <input id="file-input" type="file" accept=".xlsx,.xls,.csv,.tsv" multiple hidden />
         </div>
 
         <div class="tabs-wrap">
-          <div class="tabs" id="tabs" role="tablist" aria-label="Planilhas importadas"></div>
-          <div class="tab-count" id="tab-count">0 abas</div>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Imported spreadsheets" data-i18n-aria="tabsAria"></div>
+          <div class="tab-count" id="tab-count">0 tabs</div>
         </div>
 
         <div id="empty-state" class="empty-state">
@@ -66,39 +75,39 @@
               <path d="m18 18 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
-          <h3>Sua primeira lista começa aqui</h3>
-          <p>Escolha um arquivo Excel ou CSV para transformar seus dados em uma lista fácil de organizar.</p>
-          <button class="button button-light" id="empty-import-button" type="button">Escolher arquivo <span aria-hidden="true">↗</span></button>
-          <span class="file-hint">XLSX, XLS, CSV ou TSV</span>
+          <h3 data-i18n="emptyTitle">Your first list starts here</h3>
+          <p data-i18n="emptyDescription">Choose an Excel or CSV file to turn your data into an easy-to-organize list.</p>
+          <button class="button button-light" id="empty-import-button" type="button"><span data-i18n="chooseFile">Choose a file</span> <span aria-hidden="true">↗</span></button>
+          <span class="file-hint" data-i18n="fileTypes">XLSX, XLS, CSV or TSV</span>
         </div>
 
         <section id="table-panel" class="table-panel" hidden>
           <div class="table-toolbar">
             <div class="table-title-group">
               <div class="table-title-row">
-                <label class="sr-only" for="table-name">Nome da aba</label>
+                <label class="sr-only" for="table-name" data-i18n="tabNameLabel">Tab name</label>
                 <input id="table-name" class="table-name" maxlength="60" autocomplete="off" />
-                <button class="button-remove" id="remove-table-button" type="button" aria-label="Remover esta planilha">
+                <button class="button-remove" id="remove-table-button" type="button" aria-label="Remove this spreadsheet" data-i18n-aria="removeAria">
                   <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="M4.5 6h11M8 6V4.5h4V6m2.5 0-.7 9.2a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5.5 6m3 3v4m3-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
-                  Remover planilha
+                  <span data-i18n="removeSpreadsheet">Remove spreadsheet</span>
                 </button>
               </div>
-              <span class="rename-hint">Clique para renomear</span>
+              <span class="rename-hint" data-i18n="renameHint">Click to rename</span>
             </div>
             <div class="toolbar-actions">
               <label class="category-create">
-                <span class="sr-only">Nome da nova categoria</span>
-                <input id="new-category" type="text" maxlength="32" placeholder="Nova categoria" />
-                <button id="add-category" type="button" aria-label="Criar categoria">+</button>
+                <span class="sr-only" data-i18n="newCategoryLabel">New category name</span>
+                <input id="new-category" type="text" maxlength="32" placeholder="New category" data-i18n-placeholder="newCategoryPlaceholder" />
+                <button id="add-category" type="button" aria-label="Create category" data-i18n-aria="addCategoryAria">+</button>
               </label>
               <button class="button button-copy" id="copy-button" type="button" disabled>
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <rect x="7" y="6" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5" />
                   <path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7" stroke="currentColor" stroke-width="1.5" />
                 </svg>
-                Copiar emails <span id="selected-count" class="selected-count">0</span>
+                <span data-i18n="copyEmails">Copy emails</span> <span id="selected-count" class="selected-count">0</span>
               </button>
             </div>
           </div>
@@ -108,8 +117,8 @@
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M3 5h14M5.5 10h9M8 15h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
               </svg>
-              <select id="category-filter" aria-label="Filtrar por categoria">
-                <option value="all">Todas as categorias</option>
+              <select id="category-filter" aria-label="Filter by category" data-i18n-aria="categoryFilterAria">
+                <option value="all" data-i18n="allCategories">All categories</option>
               </select>
             </label>
             <span class="results-count" id="results-count"></span>
@@ -123,38 +132,38 @@
           </div>
           <div class="table-footer">
             <span id="table-summary"></span>
-            <span class="footer-note"><span class="footer-check">✓</span> Alterações salvas automaticamente</span>
+            <span class="footer-note"><span class="footer-check">✓</span> <span data-i18n="autoSaved">Changes saved automatically</span></span>
           </div>
         </section>
       </section>
       <footer class="app-footer">
         <span class="footer-brand">CLIP</span>
         <span>Contact List Integration Platform</span>
-        <span class="footer-translation">Plataforma de integração de listas de contatos</span>
-        <span class="footer-credit">Desenvolvido por <a href="https://github.com/HttpsNatty" target="_blank" rel="noopener noreferrer">Natty</a></span>
+        <span class="footer-translation" data-i18n="footerTranslation"></span>
+        <span class="footer-credit"><span data-i18n="developedBy">Built by</span> <a href="https://github.com/HttpsNatty" target="_blank" rel="noopener noreferrer">Natty</a></span>
       </footer>
       <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
         <div class="help-dialog-heading">
           <div>
-            <p class="eyebrow">GUIA RÁPIDO</p>
-            <h2 id="help-title">Dicas para começar</h2>
+            <p class="eyebrow" data-i18n="helpEyebrow">QUICK GUIDE</p>
+            <h2 id="help-title" data-i18n="helpTitle">Tips to get started</h2>
           </div>
-          <button class="help-close" id="help-close" type="button" aria-label="Fechar dicas">×</button>
+          <button class="help-close" id="help-close" type="button" aria-label="Close tips" data-i18n-aria="helpCloseAria">×</button>
         </div>
         <section class="help-section">
-          <h3>Para que serve a categoria?</h3>
-          <p>Crie grupos como “Clientes”, “Eventos” ou “Newsletter” e atribua uma categoria a cada contato. Depois, filtre a lista por grupo para encontrar e selecionar os emails que deseja copiar.</p>
+          <h3 data-i18n="helpCategoriesTitle">What are categories for?</h3>
+          <p data-i18n="helpCategoriesDescription">Create groups such as “Customers,” “Events,” or “Newsletter” and assign a category to each contact. Then filter the list by group to find and select the emails you want to copy.</p>
         </section>
         <section class="help-section">
-          <h3>Como preparar a planilha</h3>
+          <h3 data-i18n="helpSpreadsheetTitle">How to prepare your spreadsheet</h3>
           <ul>
-            <li>Use a primeira linha para os títulos das colunas, como <strong>Nome</strong> e <strong>Email</strong>.</li>
-            <li>Coloque um contato por linha e mantenha cada informação na sua própria coluna.</li>
-            <li>Inclua emails válidos; uma coluna chamada “Email” ou “E-mail” ajuda a identificá-los.</li>
-            <li>São aceitos arquivos XLSX, XLS, CSV e TSV. Em Excel, a primeira aba do arquivo é importada.</li>
+            <li data-i18n="helpSpreadsheetTip1">Use the first row for column headers, such as Name and Email.</li>
+            <li data-i18n="helpSpreadsheetTip2">Put one contact on each row, with each piece of information in its own column.</li>
+            <li data-i18n="helpSpreadsheetTip3">Include valid email addresses; a column named “Email” helps identify them.</li>
+            <li data-i18n="helpSpreadsheetTip4">XLSX, XLS, CSV, and TSV files are supported. For Excel files, the first sheet is imported.</li>
           </ul>
         </section>
-        <p class="help-note">Marque as caixas dos contatos e use <strong>Copiar emails</strong>. Os dados ficam salvos neste navegador.</p>
+        <p class="help-note" data-i18n="helpCopyNote">Check the contacts you want and choose “Copy emails.” Your data is saved in this browser.</p>
       </dialog>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </main>
